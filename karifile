@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Link Keeper - リンク保存ツール</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #f8fafc;
+            --accent: #06d6a0;
+            --accent2: #ef4444;
+            --accent3: #f59e0b;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --radius: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 40px 20px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: var(--text-light);
+            font-size: 1.1rem;
+        }
+
+        .filter-section {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .filter-group h3 {
+            color: white;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--text);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .search-box {
+            background: white;
+            padding: 15px 20px;
+            border-radius: var(--radius);
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .search-btn {
+            padding: 12px 24px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .search-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .add-link-section {
+            background: white;
+            padding: 30px;
+            border-radius: var(--radius);
+            margin-bottom: 40px;
+            box-shadow: var(--shadow);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+
+        .form-group input, .form-group select {
+            padding: 12px 16px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .tag-selectors {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 8px;
+        }
+
+        .tag-selector {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .tag-option {
+            padding: 10px 16px;
+            border: 2px solid var(--border);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .tag-option.selected {
+            border-color: var(--primary);
+            background: var(--primary);
+            color: white;
+        }
+
+        /* カテゴリごとの色設定 */
+        .category-option.selected[data-category="MmmMmmmm"] {
+            border-color: #ef4444;
+            background: #ef4444;
+        }
+        .category-option.selected[data-category="Hhhhhh.hh"] {
+            border-color: #f59e0b;
+            background: #f59e0b;
+        }
+        .category-option.selected[data-category="HhhhHh"] {
+            border-color: #10b981;
+            background: #10b981;
+        }
+        .category-option.selected[data-category="PpppPp"] {
+            border-color: #8b5cf6;
+            background: #8b5cf6;
+        }
+        .category-option.selected[data-category="SmartHP"] {
+            border-color: #3b82f6; /* 新しい色: 青 */
+            background: #3b82f6;
+        }
+        .category-option.selected[data-category="Pixiv"] {
+            border-color: #0096fa; /* 新しい色: Pixivカラー */
+            background: #0096fa;
+        }
+        .category-option.selected[data-category="OtherWs"] {
+            border-color: #6b7280;
+            background: #6b7280;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .links-container {
+            display: grid;
+            gap: 20px;
+        }
+
+        .link-card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 0;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            overflow: hidden;
+            display: flex;
+        }
+
+        .link-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .link-image {
+            width: 120px;
+            height: 120px;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .link-content {
+            padding: 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .link-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 8px;
+        }
+
+        .link-url {
+            color: var(--text-light);
+            text-decoration: none;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            display: block;
+            word-break: break-all;
+        }
+
+        .link-url:hover {
+            color: var(--primary);
+        }
+
+        .link-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .link-tags {
+            display: flex;
+            gap: 10px;
+        }
+
+        .link-tag {
+            padding: 6px 12px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .tag-3star { background: #ffd700; color: #000; }
+        .tag-2star { background: #c0c0c0; color: #000; }
+        .tag-1star { background: #cd7f32; color: #000; }
+        .tag-hash { background: #6366f1; color: white; }
+
+        .link-category {
+            padding: 6px 12px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        /* リンクカードのカテゴリ背景色 */
+        .category-MmmMmmmm { background: #ef4444; }
+        .category-Hhhhhh.hh { background: #f59e0b; }
+        .category-HhhhHh { background: #10b981; }
+        .category-PpppPp { background: #8b5cf6; }
+        .category-SmartHP { background: #3b82f6; } /* SmartHP の色 */
+        .category-Pixiv { background: #0096fa; } /* Pixiv の色 */
+        .category-OtherWs { background: #6b7280; }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-light);
+            background: white;
+            border-radius: var(--radius);
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .tag-selectors {
+                grid-template-columns: 1fr;
+            }
+            
+            .link-card {
+                flex-direction: column;
+            }
+            
+            .link-image {
+                width: 100%;
+                height: 200px;
+            }
+            
+            .filter-section {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>Link Keeper Pro</h1>
+            <p>高度なフィルタリングでリンクを管理</p>
+        </header>
+
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="タイトルで検索...">
+            <button class="search-btn" id="searchBtn">検索</button>
+        </div>
+
+        <div class="filter-section">
+            <div class="filter-group">
+                <h3>評価で絞り込み</h3>
+                <div class="filter-buttons">
+                    <button class="filter-btn active" data-tag="all">すべて表示</button>
+                    <button class="filter-btn" data-tag="3star">★★★</button>
+                    <button class="filter-btn" data-tag="2star">★★☆</button>
+                    <button class="filter-btn" data-tag="1star">★☆☆</button>
+                    <button class="filter-btn" data-tag="hash">＃＃＃</button>
+                </div>
+            </div>
+            <div class="filter-group">
+                <h3>カテゴリで絞り込み</h3>
+                <div class="filter-buttons">
+                    <button class="filter-btn active" data-category="all">すべて</button>
+                    <button class="filter-btn" data-category="MmmMmmmm">MmmMmmmm</button>
+                    <button class="filter-btn" data-category="Hhhhhh.hh">Hhhhhh.hh</button>
+                    <button class="filter-btn" data-category="HhhhHh">HhhhHh</button>
+                    <button class="filter-btn" data-category="PpppPp">PpppPp</button>
+                    <button class="filter-btn" data-category="SmartHP">SmartHP</button>                     <button class="filter-btn" data-category="Pixiv">Pixiv</button>                     <button class="filter-btn" data-category="OtherWs">OtherWs</button>
+                </div>
+            </div>
+        </div>
+
+        <section class="add-link-section">
+            <h2 style="margin-bottom: 20px; color: var(--text);">新しいリンクを追加</h2>
+            <form id="linkForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="linkTitle">タイトル</label>
+                        <input type="text" id="linkTitle" placeholder="サイトのタイトルを入力" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="linkUrl">URL</label>
+                        <input type="url" id="linkUrl" placeholder="https://example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="linkImage">画像URL</label>
+                        <input type="url" id="linkImage" placeholder="https://example.com/image.jpg">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>タグ設定</label>
+                        <div class="tag-selectors">
+                            <div class="tag-selector">
+                                <label style="font-size: 0.9rem; color: var(--text-light); margin-bottom: 5px;">評価</label>
+                                <div class="tag-option selected" data-tag="3star">★★★</div>
+                                <div class="tag-option" data-tag="2star">★★☆</div>
+                                <div class="tag-option" data-tag="1star">★☆☆</div>
+                                <div class="tag-option" data-tag="hash">＃＃＃</div>
+                            </div>
+                            <div class="tag-selector">
+                                <label style="font-size: 0.9rem; color: var(--text-light); margin-bottom: 5px;">カテゴリ</label>
+                                <div class="tag-option category-option selected" data-category="MmmMmmmm">MmmMmmmm</div>
+                                <div class="tag-option category-option" data-category="Hhhhhh.hh">Hhhhhh.hh</div>
+                                <div class="tag-option category-option" data-category="HhhhHh">HhhhHh</div>
+                                <div class="tag-option category-option" data-category="PpppPp">PpppPp</div>
+                                <div class="tag-option category-option" data-category="SmartHP">SmartHP</div>                                 <div class="tag-option category-option" data-category="Pixiv">Pixiv</div>                                 <div class="tag-option category-option" data-category="OtherWs">OtherWs</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <button type="submit" class="submit-btn">リンクを保存</button>
+            </form>
+        </section>
+
+        <section class="links-container" id="linksContainer">
+                    </section>
+    </div>
+
+    <script>
+        const DEFAULT_IMAGE = 'https://thumb.ac-illust.com/6c/6c49457122b22005a8dcacaac54d2c17_t.jpeg';
+        const DEFAULT_TITLE = '名前なし';
+        
+        // 新しい初期リンクデータ
+        const newSampleLinks = [
+            // タグ★★★
+            { url: "https://ddd-smart.net/dl-m-m.php?cn=20210307/001&all=true", category: "SmartHP", tag: "3star" },
+            { url: "https://jp.pornhub.com/view_video.php?viewkey=ph5f13a21cd6c6f", category: "PpppPp", tag: "3star" },
+            { url: "https://img.dlsite.jp/modpub/images2/work/doujin/RJ01043000/RJ01042405_img_smp3.webp", category: "OtherWs", tag: "3star" },
+            { url: "https://x.gd/4gXGa", category: "OtherWs", tag: "3star" },
+            { url: "https://ddd-smart.net/dl-m-m.php?cn=20230204/004&all=true", category: "SmartHP", tag: "3star" },
+            { url: "https://kennosuke.wp.xdomain.jp/水着/学生の水着セックスのエロ漫画まとめ", category: "OtherWs", tag: "3star" },
+            { url: "https://himebon.blog/eromanga/89002/", category: "HhhhHh", tag: "3star" },
+            { url: "https://momon-ga.com/magazine/mo1404040/", category: "MmmMmmmm", tag: "3star" },
+            { url: "https://jcomic.net/page/催眠耐性ちょっとある。", category: "OtherWs", tag: "3star" },
+            { url: "https://ddd-smart.net/dl-m-m.php?cn=20180525/016&all=true", category: "SmartHP", tag: "3star" },
+            { url: "https://momon-ga.com/fanzine/mo3190388/", category: "MmmMmmmm", tag: "3star" },
+            { url: "https://zozovideo.com/embedcode?v=52657", category: "OtherWs", tag: "3star" },
+            { url: "http://www.sexloveero.net/wp/未分類/【ichiro】幼なじみ-【comicアンスリウム-2020年11月号】", category: "OtherWs", tag: "3star" },
+            { url: "https://momon-ga.com/magazine/mo2675030/", category: "MmmMmmmm", tag: "3star" },
+            { url: "https://ddd-smart.net/dl-m-m.php?cn=20240510/001&all=true", category: "SmartHP", tag: "3star" },
+            { url: "https://ddd-smart.net/dl-m-m.php?cn=20230115/004&all=true", category: "SmartHP", tag: "3star" },
+            { url: "https://momon-ga.com/group/おつきみ工房/", category: "MmmMmmmm", tag: "3star" },
+            { url: "https://hitomi.la/doujinshi/ちんまいデカパイ猫耳ちゃんと制服えっちする本-日本語-3018085.html#1", category: "Hhhhhh.hh", tag: "3star" },
+            { url: "https://ddd-smart.net/dl-m-m.php?cn=20170707/005&all=true", category: "SmartHP", tag: "3star" },
+            { url: "https://ddd-smart.net/list2.php?type=3&keyword=サークルフィオレ&sort_key=4", category: "SmartHP", tag: "3star" },
+            { url: "https://hitomi.la/reader/3137921.html#19", category: "Hhhhhh.hh", tag: "3star" },
+            { url: "https://hitomi.la/doujinshi/わからせ性教育-日本語-3169692.html#1", category: "Hhhhhh.hh", tag: "3star" },
+            { url: "https://crazyporn.xxx/videos/430662/h14/?asgtbndr=1&play=true&spon=strip&zone=crazyporn", category: "OtherWs", tag: "3star" },
+            { url: "https://doujinnomori.com/comics/detail?uuid=d93c46f3-2c42-4bbd-83be-aec01d756246", category: "OtherWs", tag: "3star" },
+            { url: "https://momon-ga.com/fanzine/mo1551098/", category: "MmmMmmmm", tag: "3star" },
+            { url: "https://himebon.blog/eromanga/110471/", category: "HhhhHh", tag: "3star" },
+            { url: "https://himebon.blog/eromanga/102885/", category: "HhhhHh", tag: "3star" },
+            { url: "https://momon-ga.com/fanzine/mo2260524/", category: "MmmMmmmm", tag: "3star" },
+            { url: "https://momon-ga.com/fanzine/mo3168519/", category: "MmmMmmmm", tag: "3star" },
+
+            // タグ★★☆
+            { url: "https://himebon.blog/eromanga/15558/", category: "HhhhHh", tag: "2star" },
+            { url: "https://himebon.blog/eromanga/53430/", category: "HhhhHh", tag: "2star" },
+            { url: "https://himebon.blog/eromanga/121050/", category: "HhhhHh", tag: "2star" },
+            { url: "https://himebon.blog/eromanga/114238/", category: "HhhhHh", tag: "2star" },
+            { url: "https://himebon.blog/eromanga/113880/", category: "HhhhHh", tag: "2star" },
+            { url: "https://himebon.blog/eromanga/82172/", category: "HhhhHh", tag: "2star" },
+            { url: "https://himebon.blog/eromanga/58506/", category: "HhhhHh", tag: "2star" },
+            { url: "https://himebon.blog/eromanga/21910/", category: "HhhhHh", tag: "2star" },
+            { url: "https://himebon.blog/eromanga/25158/", category: "HhhhHh", tag: "2star" },
+            { url: "https://himebon.blog/eromanga/106209/", category: "HhhhHh", tag: "2star" },
+            { url: "https://himebon.blog/eromanga/139474/", category: "HhhhHh", tag: "2star" },
+            { url: "https://himebon.blog/eromanga/130883/", category: "HhhhHh", tag: "2star" },
+            { url: "https://himebon.blog/eromanga/139944/", category: "HhhhHh", tag: "2star" },
+            { url: "https://himebon.blog/eromanga/128273/", category: "HhhhHh", tag: "2star" },
+            { url: "https://hitomi.la/doujinshi/昔は可愛かった-日本語-251036-1305796.html#1", category: "Hhhhhh.hh", tag: "2star" },
+            { url: "https://hitomi.la/reader/1448568.html#1-", category: "Hhhhhh.hh", tag: "2star" },
+            { url: "https://hitomi.la/reader/3478037.html#12", category: "Hhhhhh.hh", tag: "2star" },
+            { url: "https://www.pixiv.net/artworks/76255233", category: "Pixiv", tag: "2star" },
+            { url: "https://www.pixiv.net/artworks/81174072", category: "Pixiv", tag: "2star" },
+            { url: "https://www.pixiv.net/artworks/95289537", category: "Pixiv", tag: "2star" },
+            { url: "https://momon-ga.com/fanzine/mo1785875/", category: "MmmMmmmm", tag: "2star" },
+            { url: "https://momon-ga.com/fanzine/mo3422170/", category: "MmmMmmmm", tag: "2star" },
+            { url: "https://momon-ga.com/fanzine/mo3576768/", category: "MmmMmmmm", tag: "2star" },
+            { url: "https://momon-ga.com/fanzine/mo1571033/", category: "MmmMmmmm", tag: "2star" },
+            { url: "https://momon-ga.com/fanzine/mo3542190/", category: "MmmMmmmm", tag: "2star" },
+            { url: "https://momon-ga.com/fanzine/mo3644065/", category: "MmmMmmmm", tag: "2star" },
+            { url: "https://momon-ga.com/fanzine/mo3616754/", category: "MmmMmmmm", tag: "2star" },
+            { url: "https://momon-ga.com/fanzine/mo3645228/", category: "MmmMmmmm", tag: "2star" },
+            { url: "https://momon-ga.com/fanzine/mo2727170/", category: "MmmMmmmm", tag: "2star" },
+            { url: "https://momon-ga.com/fanzine/mo3136893/", category: "MmmMmmmm", tag: "2star" },
+            { url: "https://momon-ga.com/fanzine/mo3646375/", category: "MmmMmmmm", tag: "2star" },
+            { url: "https://momon-ga.com/fanzine/mo2280145/", category: "MmmMmmmm", tag: "2star" },
+
+            // タグ★☆☆
+            { url: "https://www.dmm.co.jp/dc/doujin/-/detail/=/cid=d_242920/", category: "OtherWs", tag: "1star" },
+            { url: "https://ip.affiliate.dmm.com/receive/?lurl='aHR0cHM6Ly9ib29rLmRtbS5jby5qcC9wcm9kdWN0LzQ1Mzg2MTMvYjQ3MmFibmVuMDI2NDgv'&date=20250218152932&al_af_id=yasu5478-006&media=toolbar&type=link", category: "OtherWs", tag: "1star" },
+            { url: "https://momon-ga.com/fanzine/mo2507691/", category: "MmmMmmmm", tag: "1star" },
+            { url: "https://tktube.com/ja/videos/217915/pred-541/", category: "OtherWs", tag: "1star" },
+            { url: "https://jp.pornhub.com/view_video.php?viewkey=ph6128ef19b1da7", category: "PpppPp", tag: "1star" },
+            { url: "http://cdn.ddd-smart.net/20220216/001/all.pdf", category: "SmartHP", tag: "1star" },
+            { url: "https://momon-ga.com/fanzine/mo3020888/", category: "MmmMmmmm", tag: "1star" },
+            { url: "https://himebon.blog/eromanga/106888/", category: "HhhhHh", tag: "1star" },
+            { url: "https://hitomi.la/manga/フラストレーションガールズ-日本語-2675037.html#1", category: "Hhhhhh.hh", tag: "1star" },
+            { url: "https://momon-ga.com/magazine/mo2123166/", category: "MmmMmmmm", tag: "1star" },
+            { url: "https://erotic-scene-manga.com/e/himekishi-wa-classmate-ero02", category: "OtherWs", tag: "1star" },
+            { url: "https://www.nukistream.com/video.php?id=741665", category: "OtherWs", tag: "1star" },
+            { url: "https://doujinnomori.com/comics/detail?uuid=25c07c83-8e6d-40db-8f7a-99d7c8c4b81a", category: "OtherWs", tag: "1star" },
+            { url: "https://www.bugbug.news/comic/128844/", category: "OtherWs", tag: "1star" },
+            { url: "https://momon-ga.com/fanzine/mo2121546/", category: "MmmMmmmm", tag: "1star" },
+            { url: "https://illustrationaiart.com/r18/", category: "OtherWs", tag: "1star" },
+            { url: "https://momon-ga.com/fanzine/mo2943917/", category: "MmmMmmmm", tag: "1star" },
+            { url: "https://himebon.blog/eromanga/103490/", category: "HhhhHh", tag: "1star" },
+            { url: "https://doujinnomori.com/comics/detail?uuid=367bd0e8-cb0f-4b6f-bf76-88fefad0b451", category: "OtherWs", tag: "1star" },
+            { url: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT9J6LG73isoohwKf_aubNhOJAjQxCAN9y6ozA2CARzMRb297CTfTzZZbJo&s=10", category: "OtherWs", tag: "1star" },
+            { url: "https://himebon.blog/eromanga/104592/", category: "HhhhHh", tag: "1star" },
+            { url: "https://oreno-erohon.com/public/416626", category: "OtherWs", tag: "1star" },
+            { url: "https://www.dmm.co.jp/dc/doujin/-/detail/=/cid=d_435158/", category: "OtherWs", tag: "1star" },
+            { url: "https://hitomi.la/manga/エロマンガ的な生活-日本語-2793491.html#2", category: "Hhhhhh.hh", tag: "1star" },
+            { url: "https://momon-ga.com/fanzine/mo2953678/", category: "MmmMmmmm", tag: "1star" },
+            { url: "https://momon-ga.com/fanzine/mo3061126/", category: "MmmMmmmm", tag: "1star" },
+            { url: "https://erodoujinlog.com/doujin226917.html", category: "OtherWs", tag: "1star" },
+            { url: "https://ero-comic-hunter.net/2139940.html", category: "OtherWs", tag: "1star" },
+            { url: "https://hitomi.la/doujinshi/催眠お宅訪問-~七瀬みぃなの場合~-日本語-295604-1543842.html#1", category: "Hhhhhh.hh", tag: "1star" },
+            { url: "https://blog-imgs-76-origin.2nt.com/o/o/s/oosaka8kurodo/sento_isuzu147.jpg", category: "OtherWs", tag: "1star" },
+            { url: "https://chikubi.jp/comic/yokoyamanjirou-122588", category: "OtherWs", tag: "1star" },
+            { url: "https://hitomi.la/doujinshi/罰カノ-〜僕らのなれそめは罰ゲームの告白ドッキリでした〜-日本語-3391148.html#1", category: "Hhhhhh.hh", tag: "1star" },
+            { url: "https://momon-ga.com/fanzine/mo3162635/", category: "MmmMmmmm", tag: "1star" },
+            { url: "https://himebon.blog/eromanga/121050/", category: "HhhhHh", tag: "1star" },
+            { url: "https://www.pixiv.net/artworks/130345666", category: "OtherWs", tag: "1star" },
+            { url: "https://www.pixiv.net/artworks/128463122", category: "OtherWs", tag: "1star" },
+            { url: "https://www.google.com/url?sa=i&url=http%3A%2F%2Ferodera.net%2F1691.html&psig=AOvVaw3n5EGPxKWyrSZoFcx4RXoq&ust=1751165015591000&source=images&cd=vfe&opi=89978449&ved=0CBMQjRxqFwoTCLDiopeMk44DFQAAAAAdAAAAABAf", category: "OtherWs", tag: "1star" },
+            { url: "https://cdn.hentaigifz.com/68738/2e6aca1e382a8e383adgife794bbe5838f-e38393e382ade3838b-e5b7a8e4b9b3-e38391e382a4e382bae383aa-e38395e382a7e383a9e38381e382aa.gif", category: "OtherWs", tag: "1star" },
+            { url: "https://gdvid.info/H/Hime-samaLoveLife03.mp4", category: "OtherWs", tag: "1star" },
+            { url: "https://r2.1hanime.com/boku-no-risou-no-isekai-seikatsu-1.mp4", category: "OtherWs", tag: "1star" },
+            { url: "https://hitomi.la/doujinshi/貞操逆転&中年サオ役おじ激モテ世界ex-むっつりスケベ処女-どうてい-相手に無双するオレ-日本語-3431492.html#1", category: "Hhhhhh.hh", tag: "1star" },
+            { url: "https://hitomi.la/doujinshi/彼女の妹をセフレにした話-日本語-3420983.html#1", category: "Hhhhhh.hh", tag: "1star" },
+            { url: "https://hitomi.la/doujinshi/こんな浮気はありですか--日本語-3403579.html#1", category: "Hhhhhh.hh", tag: "1star" },
+            { url: "https://www.google.com/search?...", category: "OtherWs", tag: "1star" },
+            { url: "https://hitomi.la/doujinshi/夏休みのハーレム・妹-日本語-3391535.html#1", category: "Hhhhhh.hh", tag: "1star" },
+            { url: "https://momon-ga.com/magazine/mo3209508/", category: "MmmMmmmm", tag: "1star" },
+            { url: "https://hitomi.la/reader/3300612.html#55", category: "Hhhhhh.hh", tag: "1star" },
+            { url: "https://momon-ga.com/magazine/mo3209632/", category: "MmmMmmmm", tag: "1star" },
+            { url: "https://pbs.twimg.com/media/EsptAHuUYAARHAT.jpg", category: "OtherWs", tag: "1star" },
+            { url: "https://shinshi-manga.net/comics/detail?uuid=481fb4dd-49b2-48f9-b47f-80d2abe1a2e4", category: "OtherWs", tag: "1star" },
+            { url: "https://oreno-erohon.com/public/416626", category: "OtherWs", tag: "1star" },
+            { url: "https://doujinnomori.com/comics/detail?uuid=367bd0e8-cb0f-4b6f-bf76-88fefad0b451", category: "OtherWs", tag: "1star" },
+            { url: "https://momon-ga.com/magazine/mo2123166/", category: "MmmMmmmm", tag: "1star" },
+            { url: "https://momon-ga.com/magazine/mo3411206/", category: "MmmMmmmm", tag: "1star" },
+            { url: "https://nijicollage.xyz/アニメエロ画像/post-178513/", category: "OtherWs", tag: "1star" },
+            { url: "https://hitomi.la/reader/2417407.html#3", category: "Hhhhhh.hh", tag: "1star" },
+            { url: "https://hitomi.la/reader/2907621.html#3", category: "Hhhhhh.hh", tag: "1star" },
+            { url: "https://missav.ws/dm30/ja/sone-387-uncensored-leak", category: "OtherWs", tag: "1star" },
+            { url: "http://raw18.onl/manga/otonari-san-no-gachagacharaifu/chapter-9", category: "OtherWs", tag: "1star" },
+            { url: "https://raw18.onl/manga/oretachi-no-rabu-kome-wa-ero-manga-yori-hageshiku/chapter-28", category: "OtherWs", tag: "1star" },
+            { url: "https://www.pornhub.com/view_video.php?viewkey=655e4ed15d69d", category: "PpppPp", tag: "1star" },
+            { url: "https://momon-ga.com/magazine/mo1757782/", category: "MmmMmmmm", tag: "1star" },
+            { url: "https://himebon.blog/eromanga/46875/", category: "HhhhHh", tag: "1star" },
+            { url: "https://missav.ws/dm30/ja/sone-387-uncensored-leak", category: "OtherWs", tag: "1star" },
+            { url: "https://www.google.com/", category: "OtherWs", tag: "1star" },
+            { url: "https://himebon.blog/eromanga/32011/", category: "HhhhHh", tag: "1star" },
+            { url: "https://himebon.blog/eromanga/1478/", category: "HhhhHh", tag: "1star" },
+            { url: "https://himebon.blog/eromanga/13122/", category: "HhhhHh", tag: "1star" },
+            { url: "https://himebon.blog/eromanga/33753/", category: "HhhhHh", tag: "1star" },
+
+            // タグ＃＃＃
+            { url: "https://illustrationaiart.com/", category: "OtherWs", tag: "hash" },
+            { url: "https://pixai.art/ja/generator/realtime/drawing", category: "OtherWs", tag: "hash" },
+            { url: "file:///home/chronos/u-1ec7ef50921aa061b9f8a92ce4ed143b95fb341e/MyFiles/Downloads/Study/Math%F0%9F%93%90/%E5%9B%B3%E5%BD%A2%E2%9D%8F/%E5%95%8F2/%E5%95%8F%E9%A1%8C2/.%E3%82%B7%E3%82%B9%E3%83%86%E3%83%A0%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB/.datas/pressedhagikora.html", category: "OtherWs", tag: "hash" },
+            { url: "file:///home/chronos/u-1ec7ef50921aa061b9f8a92ce4ed143b95fb341e/MyFiles/Downloads/Study/Math%F0%9F%93%90/%E5%9B%B3%E5%BD%A2%E2%9D%8F/%E5%95%8F2/%E5%95%8F%E9%A1%8C2/.%E3%82%B7%E3%82%B9%E3%83%86%E3%83%A0%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB/.datas/.Toptoon_vier.html", category: "OtherWs", tag: "hash" },
+            { url: "file:///home/chronos/u-1ec7ef50921aa061b9f8a92ce4ed143b95fb341e/MyFiles/Downloads/Study/Math%F0%9F%93%90/%E5%9B%B3%E5%BD%A2%E2%9D%8F/%E5%95%8F2/%E5%95%8F%E9%A1%8C2/.%E3%82%B7%E3%82%B9%E3%83%86%E3%83%A0%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB/.datas/.ai-contents.html", category: "OtherWs", tag: "hash" },
+            { url: "file:///home/chronos/u-1ec7ef50921aa061b9f8a92ce4ed143b95fb341e/MyFiles/Downloads/Datas/Program/fhaiu.html", category: "OtherWs", tag: "hash" },
+            { url: "file:///home/", category: "OtherWs", tag: "hash" }
+        ].map((link, index) => ({
+            id: index + 1,
+            title: DEFAULT_TITLE,
+            url: link.url,
+            image: DEFAULT_IMAGE,
+            tag: link.tag,
+            category: link.category
+        }));
+
+        let links = JSON.parse(localStorage.getItem('links')) || newSampleLinks;
+        let currentFilter = { tag: 'all', category: 'all', search: '' };
+
+        // DOM要素
+        const linkForm = document.getElementById('linkForm');
+        const linksContainer = document.getElementById('linksContainer');
+        const filterButtons = document.querySelectorAll('.filter-btn[data-tag]');
+        const categoryButtons = document.querySelectorAll('.filter-btn[data-category]');
+        const tagOptions = document.querySelectorAll('.tag-option[data-tag]');
+        const categoryOptions = document.querySelectorAll('.category-option');
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+
+        // 初期表示
+        renderLinks();
+
+        // 評価フィルターボタンのイベント
+        filterButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn[data-tag]').forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                currentFilter.tag = button.dataset.tag;
+                renderLinks();
+            });
+        });
+
+        // カテゴリフィルターボタンのイベント
+        categoryButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn[data-category]').forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                currentFilter.category = button.dataset.category;
+                renderLinks();
+            });
+        });
+
+        // 評価タグ選択のイベント
+        tagOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                tagOptions.forEach(opt => opt.classList.remove('selected'));
+                option.classList.add('selected');
+            });
+        });
+
+        // カテゴリタグ選択のイベント
+        categoryOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                categoryOptions.forEach(opt => opt.classList.remove('selected'));
+                option.classList.add('selected');
+            });
+        });
+
+        // 検索ボタンのイベント
+        searchBtn.addEventListener('click', () => {
+            currentFilter.search = searchInput.value.toLowerCase();
+            renderLinks();
+        });
+
+        // エンターキーでの検索
+        searchInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                currentFilter.search = searchInput.value.toLowerCase();
+                renderLinks();
+            }
+        });
+
+        // フォーム送信のイベント
+        linkForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            let title = document.getElementById('linkTitle').value.trim();
+            const url = document.getElementById('linkUrl').value;
+            let image = document.getElementById('linkImage').value.trim();
+            const selectedTag = document.querySelector('.tag-option.selected[data-tag]').dataset.tag;
+            const selectedCategory = document.querySelector('.category-option.selected').dataset.category;
+            
+            // タイトルが空の場合は自動で「名前なし」を設定
+            if (!title) {
+                title = DEFAULT_TITLE;
+            }
+            
+            // 画像URLが空の場合はデフォルト画像URLを設定
+            if (!image) {
+                image = DEFAULT_IMAGE;
+            }
+            
+            const newLink = {
+                id: Date.now(),
+                title,
+                url,
+                image,
+                tag: selectedTag,
+                category: selectedCategory
+            };
+            
+            links.unshift(newLink);
+            saveLinks();
+            renderLinks();
+            linkForm.reset();
+            
+            // デフォルトタグにリセット
+            tagOptions.forEach(opt => opt.classList.remove('selected'));
+            tagOptions[0].classList.add('selected');
+            categoryOptions.forEach(opt => opt.classList.remove('selected'));
+            // フォームのカテゴリ選択をMmmMmmmmにリセット
+            document.querySelector('.tag-option.category-option[data-category="MmmMmmmm"]').classList.add('selected');
+        });
+
+        // リンクをレンダリング
+        function renderLinks() {
+            linksContainer.innerHTML = '';
+            
+            let filteredLinks = links.filter(link => {
+                // 評価フィルター
+                const tagMatch = currentFilter.tag === 'all' || link.tag === currentFilter.tag;
+                // カテゴリフィルター
+                const categoryMatch = currentFilter.category === 'all' || link.category === currentFilter.category;
+                // 検索フィルター
+                const searchMatch = !currentFilter.search || link.title.toLowerCase().includes(currentFilter.search);
+                
+                return tagMatch && categoryMatch && searchMatch;
+            });
+            
+            if (filteredLinks.length === 0) {
+                linksContainer.innerHTML = `
+                    <div class="empty-state">
+                        <h3>リンクがありません</h3>
+                        <p>検索条件に一致するリンクは見つかりませんでした</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            filteredLinks.forEach(link => {
+                const linkCard = document.createElement('div');
+                linkCard.className = 'link-card';
+                linkCard.innerHTML = `
+                    <img src="${link.image}" alt="${link.title}" class="link-image" onerror="this.src='${DEFAULT_IMAGE}'">
+                    <div class="link-content">
+                        <div>
+                            <h3 class="link-title">${link.title}</h3>
+                            <a href="${link.url}" target="_blank" class="link-url">${link.url}</a>
+                        </div>
+                        <div class="link-footer">
+                            <div class="link-tags">
+                                <span class="link-tag ${getTagClass(link.tag)}">${getTagText(link.tag)}</span>
+                                <span class="link-category category-${link.category}">${link.category}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                linksContainer.appendChild(linkCard);
+            });
+        }
+
+        // タグクラスを取得
+        function getTagClass(tag) {
+            const tagClasses = {
+                '3star': 'tag-3star',
+                '2star': 'tag-2star',
+                '1star': 'tag-1star',
+                'hash': 'tag-hash'
+            };
+            return tagClasses[tag] || 'tag-hash';
+        }
+
+        // タグテキストを取得
+        function getTagText(tag) {
+            const tagTexts = {
+                '3star': '★★★',
+                '2star': '★★☆',
+                '1star': '★☆☆',
+                'hash': '＃＃＃'
+            };
+            return tagTexts[tag] || '＃＃＃';
+        }
+
+        // リンクを保存
+        function saveLinks() {
+            localStorage.setItem('links', JSON.stringify(links));
+        }
+    </script>
+</body>
+</html>
